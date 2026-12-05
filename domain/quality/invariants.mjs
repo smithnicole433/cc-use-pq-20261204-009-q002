@@ -2,6 +2,7 @@ import { checkInstallation } from '../asset/custody.mjs';
 import { auditAll, staff } from '../asset/sites.mjs';
 import { bulletinStatus, eligibleFrame, packetOf } from '../bulletin/desk.mjs';
 import { checkPacket, verifyFrame } from '../bulletin/verify.mjs';
+import { verifySamples } from '../sample/invariants.mjs';
 import { own, requireValue } from '../../lib/shape.mjs';
 
 function noteProblem(problems, section, id, visit) {
@@ -69,6 +70,12 @@ export function verifyState(state, actor) {
   const problems = [];
   for (const install of Object.values(state.installations)) verifyInstall(state, install, problems);
   verifyPublications(state, actor, problems);
+  verifySamples({
+    sampleCabinets: state.sampleCabinets ?? {}, stationKeys: state.stationKeys ?? {}, samples: state.samples ?? {},
+    splits: state.splits ?? {}, portionReceipts: state.portionReceipts ?? {}, assays: state.assays ?? {},
+    comparisons: state.comparisons ?? {}, installations: state.installations, calibrations: state.calibrations,
+  }, actor, problems);
   return { status: problems.length ? 'inconsistent' : 'consistent', problems,
-    installations: Object.keys(state.installations).length, bulletins: Object.keys(state.bulletins).length };
+    installations: Object.keys(state.installations).length, bulletins: Object.keys(state.bulletins).length,
+    comparisons: Object.keys(state.comparisons ?? {}).length };
 }
